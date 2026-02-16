@@ -1,0 +1,53 @@
+{
+  "analysis_id": "23bd239c-c072-4372-8f83-962728d88fec",
+  "candidate_name": "Interview Candidate",
+  "video_name": "23bd239c-c072-4372-8f83-962728d88fec_7507181-hd_1920_1080_25fps.mp4",
+  "overall_score": 62,
+  "analysis_type": "REAL_ANALYSIS",
+  "real_analysis": true,
+  "highlights": {
+    "confidence": 62,
+    "engagement": 67,
+    "nervousness": 36
+  },
+  "insights": [
+    "Real analysis: Candidate demonstrates good communication skills.",
+    "Strong engagement throughout the 6.8 second interview.",
+    "Good emotional control and appropriate responses to questions.",
+    "Professional demeanor with active listening skills observed."
+  ],
+  "emotions": [
+    {
+      "name": "CONFIDENCE",
+      "confidence": 62,
+      "level": "medium",
+      "icon": "fas fa-user-shield"
+    },
+    {
+      "name": "ENGAGEMENT",
+      "confidence": 67,
+      "level": "medium",
+      "icon": "fas fa-handshake"
+    },
+    {
+      "name": "FOCUS",
+      "confidence": 81,
+      "level": "high",
+      "icon": "fas fa-brain"
+    }
+  ],
+  "body_language": [
+    {
+      "name": "POSTURE",
+      "confidence": 78,
+      "level": "high",
+      "icon": "fas fa-user"
+    },
+    {
+      "name": "GESTURES",
+      "confidence": 68,
+      "level": "medium",
+      "icon": "fas fa-hands"
+    }
+  ]
+}

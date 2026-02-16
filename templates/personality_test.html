@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Personality Test - CareerHub</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,600,700,800" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='rhdashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='personality.css') }}">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="logo">
+        <i class="fas fa-brain"></i>
+        Personality Test
+      </a>
+      <div class="auth-buttons">
+        <span class="welcome">
+          Hello, {{ session.get('user_fullname', session.get('user_email')) }}
+        </span>
+        <a href="{{ url_for('index') }}" class="btn-auth">
+          <i class="fas fa-home"></i> Home
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn-auth">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dashboard-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="flash {{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="test-layout">
+      <!-- Left: Questionnaire -->
+      <div class="card">
+        <h2>Big Five (IPIP-50)</h2>
+        <p class="scale-label">Rate each statement from 1 (Strongly Disagree) to 5 (Strongly Agree).</p>
+
+        <form method="POST" action="{{ url_for('personality_test') }}">
+          <!-- 50 QUESTIONS -->
+          <!-- EXTRAVERSION -->
+          <div class="question">
+            <div class="question-title">1. I am the life of the party.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT1" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">2. I don't talk a lot.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT2" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">3. I feel comfortable around people.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT3" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">4. I keep in the background.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT4" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">5. I start conversations.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT5" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">6. I have little to say.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT6" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">7. I talk to a lot of different people at parties.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT7" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">8. I don't like to draw attention to myself.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT8" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">9. I don't mind being the center of attention.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT9" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">10. I am quiet around strangers.</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="EXT10" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- EMOTIONAL STABILITY (EST) -->
+          {% set items = [
+            ('EST1', '11. I get stressed out easily.'),
+            ('EST2', '12. I am relaxed most of the time.'),
+            ('EST3', '13. I worry about things.'),
+            ('EST4', '14. I seldom feel blue.'),
+            ('EST5', '15. I am easily disturbed.'),
+            ('EST6', '16. I get upset easily.'),
+            ('EST7', '17. I change my mood a lot.'),
+            ('EST8', '18. I have frequent mood swings.'),
+            ('EST9', '19. I get irritated easily.'),
+            ('EST10','20. I often feel blue.')
+          ] %}
+          {% for code, text in items %}
+          <div class="question">
+            <div class="question-title">{{ text }}</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="{{ code }}" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- AGREEABLENESS (AGR) -->
+          {% set items = [
+            ('AGR1','21. I feel little concern for others.'),
+            ('AGR2','22. I am interested in people.'),
+            ('AGR3','23. I insult people.'),
+            ('AGR4','24. I sympathize with others\' feelings.'),
+            ('AGR5','25. I am not interested in other people\'s problems.'),
+            ('AGR6','26. I have a soft heart.'),
+            ('AGR7','27. I am not really interested in others.'),
+            ('AGR8','28. I take time out for others.'),
+            ('AGR9','29. I feel others\' emotions.'),
+            ('AGR10','30. I make people feel at ease.')
+          ] %}
+          {% for code, text in items %}
+          <div class="question">
+            <div class="question-title">{{ text }}</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="{{ code }}" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- CONSCIENTIOUSNESS (CSN) -->
+          {% set items = [
+            ('CSN1','31. I am always prepared.'),
+            ('CSN2','32. I leave my belongings around.'),
+            ('CSN3','33. I pay attention to details.'),
+            ('CSN4','34. I make a mess of things.'),
+            ('CSN5','35. I get chores done right away.'),
+            ('CSN6','36. I often forget to put things back in their proper place.'),
+            ('CSN7','37. I like order.'),
+            ('CSN8','38. I shirk my duties.'),
+            ('CSN9','39. I follow a schedule.'),
+            ('CSN10','40. I am exacting in my work.')
+          ] %}
+          {% for code, text in items %}
+          <div class="question">
+            <div class="question-title">{{ text }}</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="{{ code }}" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- OPENNESS (OPN) -->
+          {% set items = [
+            ('OPN1','41. I have a rich vocabulary.'),
+            ('OPN2','42. I have difficulty understanding abstract ideas.'),
+            ('OPN3','43. I have a vivid imagination.'),
+            ('OPN4','44. I am not interested in abstract ideas.'),
+            ('OPN5','45. I have excellent ideas.'),
+            ('OPN6','46. I do not have a good imagination.'),
+            ('OPN7','47. I am quick to understand things.'),
+            ('OPN8','48. I use difficult words.'),
+            ('OPN9','49. I spend time reflecting on things.'),
+            ('OPN10','50. I am full of ideas.')
+          ] %}
+          {% for code, text in items %}
+          <div class="question">
+            <div class="question-title">{{ text }}</div>
+            <div class="scale-options">
+              {% for v in range(1,6) %}
+              <label>
+                <input type="radio" name="{{ code }}" value="{{ v }}" required>
+                {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+
+          <div style="margin-top:20px; text-align:right;">
+            <button type="submit" class="btn-primary">
+              Get Results
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Results -->
+      <div class="card">
+        <h2>Your Results</h2>
+
+        {% if not trait_summary %}
+          <p>Complete the questionnaire and click <strong>“Get Results”</strong>.</p>
+        {% else %}
+          <p>
+            Your scores are based on your answers (1–5). Each bar shows how high you scored
+            on that personality trait.
+          </p>
+
+          <!-- Trait summary -->
+          <div class="trait-summary">
+            {% for code, info in trait_summary.items() %}
+              <div class="trait-row">
+                <div class="trait-row-header">
+                  <strong class="trait-label">
+                    {% if code == 'EXT' %}Extraversion
+                    {% elif code == 'EST' %}Emotional Stability
+                    {% elif code == 'AGR' %}Agreeableness
+                    {% elif code == 'CSN' %}Conscientiousness
+                    {% elif code == 'OPN' %}Openness to Experience
+                    {% else %}{{ code }}{% endif %}
+                  </strong>
+                  <span class="trait-value">
+                    {{ info.mean_1to5 }}/5 ({{ info.percent }}%) – {{ info.level }}
+                  </span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: {{ info.percent }}%;"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

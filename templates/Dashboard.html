@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard - CareerHub</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,600,700,800" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='rhdashboard.css') }}" />
+  <style>
+    :root {
+      --accepted: #28a745;
+      --rejected: #dc3545;
+      --coral: #ff7f50;
+      --success: #20c997;
+      --gray: #e9ecef;
+    }
+    .phase-badge {
+      display: inline-block;
+      background: var(--coral);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .status-badge {
+      display: inline-block;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .status-accepted { background: var(--accepted); }
+    .status-rejected { background: var(--rejected); }
+    .status-submitted { background: var(--success); }
+    .btn-view[href*="rag_interview"] {
+      background: #1f8f39;
+      color: white;
+    }
+    .btn-view[href*="rag_interview"]:hover {
+      background: #14732c;
+    }
+
+    /* === PROGRESS BAR === */
+    .progress-container {
+      width: 100%;
+      background: var(--gray);
+      border-radius: 10px;
+      height: 12px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 12px;
+      background: var(--coral);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+    .progress-label {
+      font-size: 12px;
+      color: #555;
+      margin-top: 5px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="logo"><i class="fas fa-user-circle"></i> CareerHub Candidate Dashboard</a>
+      <div class="auth-buttons">
+        <span class="welcome">Welcome, {{ session.get('user_fullname', session.get('user_email')) }}</span>
+        <a href="/" class="btn-auth"><i class="fas fa-home"></i> Home</a>
+        <a href="/logout" class="btn-auth"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Dashboard -->
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <h1 class="dashboard-title"><i class="fas fa-chart-line"></i> My Candidate Space</h1>
+      <div class="filter-controls">
+        <a href="{{ url_for('upload_cv') }}" class="btn-auth" style="background: var(--coral); color:white; border:none;">
+          <i class="fas fa-file-upload"></i> Update My CV
+        </a>
+        <a href="{{ url_for('personality_test') }}"
+          class="btn-auth"
+          style="background:white; color:var(--primary-coral); border:2px solid var(--primary-coral);">
+          <i class="fas fa-brain"></i> Personality Test
+        </a>
+
+
+        <a href="{{ url_for('index') }}" class="btn-auth" style="background:white; color:var(--coral); border:2px solid var(--coral);">
+          <i class="fas fa-briefcase"></i> Browse Jobs
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card"><span class="stat-number" id="totalJobs">--</span><span class="stat-label">Jobs Linked to My Profile</span></div>
+      <div class="stat-card"><span class="stat-number" id="lastUpdate">--</span><span class="stat-label">Last Update</span></div>
+      <div class="stat-card"><span class="stat-number">CV</span><span class="stat-label">Status: <b style="color: var(--success)">Saved</b></span></div>
+      <div class="stat-card"><span class="stat-number" id="coverCount">--</span><span class="stat-label">Cover Letters Added</span></div>
+    </div>
+
+    <!-- Applications -->
+    <div class="content-grid">
+      <div class="candidates-section">
+        <div class="section-header">
+          <h2 class="section-title"><i class="fas fa-paper-plane"></i> My Applications</h2>
+        </div>
+
+        <table class="candidates-table">
+          <thead>
+            <tr>
+              <th>Job Title</th>
+              <th>Status</th>
+              <th>Phase</th>
+              <th>Progress</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTableBody">
+            <tr>
+              <td colspan="5" class="no-candidates">
+                <i class="fas fa-briefcase"></i> No applications yet.<br />
+                <small>Explore job offers and apply now!</small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="analytics-sidebar">
+        <div class="analytics-card">
+          <h3><i class="fas fa-lightbulb"></i> Quick Tips</h3>
+          <p>🧠 Keep your CV updated before applying.</p>
+          <p>💬 Add a personalized cover letter.</p>
+          <p>📊 Track your progress at each phase.</p>
+        </div>
+        <div class="analytics-card">
+          <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+          <a href="{{ url_for('upload_cv') }}" class="btn-view" style="width:100%; text-align:center; margin-bottom:10px;">
+            <i class="fas fa-file-upload"></i> Update My CV
+          </a>
+          <a href="{{ url_for('index') }}" class="btn-view" style="width:100%; text-align:center;">
+            <i class="fas fa-search"></i> Explore Jobs
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const email = {{ (session.get('user_email') or '')|tojson }};
+      const jobsTableBody = document.getElementById("jobsTableBody");
+      const totalJobs = document.getElementById("totalJobs");
+      const lastUpdate = document.getElementById("lastUpdate");
+      const coverCount = document.getElementById("coverCount");
+
+      if (!email) return;
+
+      try {
+        const res = await fetch(`/api/candidate_jobs/${encodeURIComponent(email)}`);
+        const data = await res.json();
+
+        const jobs = data.jobs || [];
+        totalJobs.textContent = jobs.length || 0;
+        lastUpdate.textContent = new Date().toLocaleDateString("en-US");
+        coverCount.textContent = 0;
+
+        if (!jobs.length) return;
+
+        jobsTableBody.innerHTML = "";
+        jobs.forEach((job) => {
+          const phase = job.phase || "Screening";
+          const status = job.status || "Submitted";
+          const progress = job.progress || 30;
+
+          const statusClass =
+            status === "Accepted" ? "status-accepted"
+            : status === "Rejected" ? "status-rejected"
+            : "status-submitted";
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><strong>${job.title}</strong><br><small style="color:var(--text-light);">ID #${job.id}</small></td>
+            <td><span class="status-badge ${statusClass}">${status}</span></td>
+            <td><span class="phase-badge">${phase}</span></td>
+            <td>
+              <div class="progress-container">
+                <div class="progress-bar" style="width: ${progress}%"></div>
+              </div>
+              <div class="progress-label">${progress}%</div>
+            </td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="/job/${job.id}" class="btn-view"><i class="fas fa-eye"></i> View</a>
+              <a href="/upload_cv?job_id=${job.id}" class="btn-view" style="background: var(--info);">
+                <i class="fas fa-edit"></i> Edit
+              </a>
+              ${
+                phase === "Chatbot Interview Completed"
+                  ? `<a href="/results/${email}" class="btn-view" style="background: var(--coral);">
+                       <i class="fas fa-chart-bar"></i> View Results
+                     </a>`
+                  : `<a href="/rag_interview/${job.id}" class="btn-view" style="background: var(--success);">
+                       <i class="fas fa-robot"></i> Start Interview
+                     </a>`
+              }
+            </td>
+          `;
+          jobsTableBody.appendChild(row);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

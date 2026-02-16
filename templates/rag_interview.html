@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview | CareerHub</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,600,700" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #ff7f50;
+      --light-bg: #f8f9fa;
+      --text: #333;
+      --gray: #ccc;
+    }
+
+    body {
+      font-family: "Montserrat", sans-serif;
+      background: var(--light-bg);
+      color: var(--text);
+      margin: 0;
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 320px;
+      background: white;
+      padding: 1.5rem;
+      border-right: 1px solid #eee;
+      overflow-y: auto;
+    }
+    .sidebar h2 {
+      color: var(--primary);
+    }
+    .skill-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 6px 10px;
+      border-radius: 15px;
+      margin: 3px;
+      font-size: 13px;
+    }
+
+    /* Chat Section */
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem;
+    }
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+    }
+    .ai-message, .user-message {
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 10px;
+      max-width: 70%;
+    }
+    .ai-message {
+      background: #fff;
+      align-self: flex-start;
+    }
+    .user-message {
+      background: var(--primary);
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #ff6633;
+    }
+    .btn-back {
+      margin-top: 20px;
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      margin-bottom: 1rem;
+    }
+    .progress-text {
+      font-size: 14px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--gray);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.4s ease;
+    }
+
+    /* Spinner */
+    .loading-spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 3px solid #fff;
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Interview Instructions</h2>
+    <ul class="instruction-list">
+      <li> This interview evaluates your knowledge and reasoning in real-time.</li>
+      <li> Answer each question thoughtfully before proceeding to the next.</li>
+      <li> Click the <b>Send</b> button or press <b>Enter</b> after typing your response.</li>
+      <li> Try to be concise and specific — short paragraphs or bullet points work best.</li>
+      <li> Your progress will appear at the top of the screen.</li>
+      <li> When you reach the end, your answers will be automatically saved.</li>
+    </ul>
+
+    <a href="{{ url_for('candidate_dashboard') }}" class="btn-back">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Chat Container -->
+  <div class="chat-container">
+    <div class="progress-container">
+      <div class="progress-text" id="progressText">Loading questions...</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div id="chatBox" class="chat-box">
+      <div class="ai-message">Loading first question...</div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="answerInput" placeholder="Type your answer..." />
+      <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <script>
+    const jobId = {{ job['id'] }};
+    const chatBox = document.getElementById("chatBox");
+    const sendBtn = document.getElementById("sendBtn");
+    const input = document.getElementById("answerInput");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+
+    let currentIndex = 0;
+    let questions = [];
+    let candidateAnswers = [];
+    let totalQuestions = 0;
+
+    // === Initialize Interview ===
+    async function initInterview() {
+      const res = await fetch("/api/rag_interview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ job_id: jobId })
+      });
+      const data = await res.json();
+      questions = data.questions || [];
+      totalQuestions = questions.length;
+
+      updateProgress();
+      chatBox.innerHTML = `<div class="ai-message"><b>${data.reply}</b></div>`;
+    }
+
+    // === Send Answer ===
+    sendBtn.onclick = async () => {
+      const answer = input.value.trim();
+      if (!answer) return;
+      candidateAnswers.push(answer);
+
+      chatBox.innerHTML += `<div class="user-message">${answer}</div>`;
+      input.value = "";
+
+      currentIndex++;
+      updateProgress();
+
+      if (currentIndex < questions.length) {
+        chatBox.innerHTML += `<div class="ai-message"><b>${questions[currentIndex]}</b></div>`;
+      } else {
+        input.disabled = true;
+        sendBtn.disabled = true;
+        chatBox.innerHTML += `<div class="ai-message">✅ Interview complete. Saving your answers... <span class="loading-spinner"></span></div>`;
+        await submitInterview();
+      }
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    };
+
+    // === Update Progress Bar ===
+    function updateProgress() {
+      if (totalQuestions === 0) return;
+      const percent = Math.min((currentIndex / totalQuestions) * 100, 100);
+      progressFill.style.width = `${percent}%`;
+      progressText.innerText = `Question ${Math.min(currentIndex + 1, totalQuestions)} of ${totalQuestions}`;
+    }
+
+    // === Save Interview ===
+    async function submitInterview() {
+      try {
+        const res = await fetch("/api/save_interview_results", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ candidate_answers: candidateAnswers })
+        });
+
+        const data = await res.json();
+        if (data.redirect) {
+          chatBox.innerHTML += `<div class="ai-message" style="color:green;">Redirecting to your results...</div>`;
+          setTimeout(() => (window.location.href = data.redirect), 1500);
+        } else {
+          chatBox.innerHTML += `<div class="ai-message" style="color:green;">Interview saved successfully.</div>`;
+        }
+      } catch (err) {
+        console.error("Error saving interview:", err);
+        chatBox.innerHTML += `<div class="ai-message" style="color:red;">⚠️ Failed to save your answers.</div>`;
+      }
+    }
+
+    initInterview();
+  </script>
+</body>
+</html>

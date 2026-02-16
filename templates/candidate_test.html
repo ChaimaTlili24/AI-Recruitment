@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Phase 1 – AI Interview Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 40px 0;
+    }
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: auto;
+      background: #fff;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #FF6347;
+      margin-bottom: 30px;
+    }
+    .question {
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #eee;
+    }
+    .question p {
+      font-weight: 600;
+      color: #333;
+    }
+    textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      padding: 10px;
+      font-size: 15px;
+      resize: vertical;
+      margin-top: 10px;
+      min-height: 80px;
+      transition: border 0.3s;
+    }
+    textarea:focus {
+      border-color: #FF6347;
+      outline: none;
+      box-shadow: 0 0 3px rgba(255,99,71,0.4);
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 25px;
+      color: #444;
+    }
+    input[type="number"] {
+      width: 100px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-top: 10px;
+    }
+    button {
+      display: block;
+      background: linear-gradient(90deg, #FF7F50, #FF6347);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      margin: 30px auto 0;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      opacity: 0.9;
+      transform: scale(1.02);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Phase 1: AI Interview Test</h2>
+    <form action="/candidate/test/submit" method="POST">
+      <input type="hidden" name="job_id" value="{{ job_id }}">
+      
+      {% for q in questions %}
+        <div class="question">
+          <p><strong>Question {{ loop.index }}:</strong> {{ q.question }}</p>
+          <textarea name="answer{{ loop.index }}" placeholder="Type your answer here..."></textarea>
+        </div>
+      {% endfor %}
+
+      <label for="score">Simulated Score (for testing now):</label>
+      <input type="number" id="score" name="score" min="0" max="100" required>
+
+      <button type="submit">Submit Test</button>
+    </form>
+  </div>
+</body>
+</html>

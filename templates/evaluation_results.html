@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interview Evaluation</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,600,700" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Montserrat", sans-serif;
+      background: #f8f9fa;
+      padding: 2rem;
+    }
+    h1 {
+      color: #ff7f50;
+      margin-bottom: 1.5rem;
+    }
+    .score-summary {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .result-card {
+      background: white;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 1rem;
+    }
+    .score {
+      font-weight: bold;
+      color: #ff7f50;
+    }
+    .ref {
+      color: #555;
+      font-style: italic;
+    }
+    .status-pass {
+      color: green;
+      font-weight: 600;
+      font-size: 18px;
+    }
+    .status-fail {
+      color: red;
+      font-weight: 600;
+      font-size: 18px;
+    }
+    a.btn-back {
+      display: inline-block;
+      margin-top: 1.5rem;
+      background: #ff7f50;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+    a.btn-back:hover {
+      background: #ff6633;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Interview Evaluation Results</h1>
+
+  <div class="score-summary">
+    <h2>Average Score: {{ (result.average_score * 100) | round(1) }}%</h2>
+
+    {% if result.average_score >= 0.5 %}
+      <p class="status-pass">
+         Congratulations! You passed the interview phase and can move to the next stage 
+      </p>
+    {% else %}
+      <p class="status-fail">
+         Unfortunately, your score did not meet the minimum requirement. Please try again or improve your skills.
+      </p>
+    {% endif %}
+  </div>
+
+  {% for item in result.results %}
+    <div class="result-card">
+      <p><b>Q{{ loop.index }}:</b> {{ item.question }}</p>
+      <p><b>Your answer:</b> {{ item.candidate_answer }}</p>
+      <p class="ref"><b>Reference:</b> {{ item.reference_answer }}</p>
+      <p class="score">Score: {{ (item.score * 100) | round(1) }}%</p>
+    </div>
+  {% endfor %}
+
+  <a href="{{ url_for('candidate_dashboard') }}" class="btn-back">← Back to Dashboard</a>
+
+</body>
+</html>
